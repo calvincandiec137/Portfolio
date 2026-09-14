@@ -13,8 +13,34 @@ export function Achievements() {
             <div key={i} className="border-l-2 border-accent pl-5 relative">
               <div className="absolute -left-[7px] top-1.5 w-3 h-3 bg-card border-2 border-muted-foreground rounded-full" />
               <span className="text-sm text-muted-foreground block mb-1">{item.date}</span>
-              <h3 className="text-xl text-foreground font-bold">{item.title}</h3>
+              <h3 className="text-xl text-foreground font-bold">
+                {item.url ? (
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-accent transition-colors inline-flex items-center gap-1.5"
+                  >
+                    <span>{item.title}</span>
+                    <span className="text-base text-muted-foreground">↗</span>
+                  </a>
+                ) : (
+                  item.title
+                )}
+              </h3>
               <p className="text-lg text-muted-foreground mt-1">{item.description}</p>
+              {item.url && (
+                <div className="mt-2">
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sm uppercase tracking-wide font-bold text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    {">"} {item.linkText || "View_Paper"}
+                  </a>
+                </div>
+              )}
             </div>
           ))}
         </div>
