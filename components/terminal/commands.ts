@@ -49,6 +49,7 @@ export const COMMAND_LIST: { name: string; description: string }[] = [
   { name: "resume", description: "Open resume.pdf in a new tab (alias: cat resume.pdf)" },
   { name: "contact", description: "Show email, GitHub, and LinkedIn links" },
   { name: "history", description: "Show command history for this session" },
+  { name: "game", description: "Launch retro space shooter (try: game scores, game help)" },
   { name: "clear", description: "Clear terminal output" },
   { name: "sudo", description: "Run a privileged command" },
 ]
@@ -142,6 +143,18 @@ export function getTabCompletions(input: string): {
       return { completed: `cd ${fuzzy[0]}`, candidates: [] }
     }
     return { candidates: fuzzy }
+  }
+
+  if (cmd === "game") {
+    const pool = ["scores", "help"]
+    const prefixMatches = pool.filter((s) => s.startsWith(arg))
+    if (prefixMatches.length === 1) {
+      return { completed: `game ${prefixMatches[0]}`, candidates: [] }
+    }
+    if (prefixMatches.length > 1) {
+      return { candidates: prefixMatches }
+    }
+    return { candidates: [] }
   }
 
   if (cmd === "open") {

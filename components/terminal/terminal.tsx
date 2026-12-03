@@ -2,8 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import type React from "react"
+import dynamic from "next/dynamic"
 import { TypeAnimation } from "react-type-animation"
 import { useMediaQuery, useSessionStorage } from "usehooks-ts"
+import { readStoredScores } from "./game/game-config"
 import {
   BOOT_COMMANDS,
   BOOT_HINT,
@@ -52,6 +54,18 @@ function TerminalPanel({ title, footer, children }: TerminalPanelProps) {
   )
 }
 
+const SpaceShooter = dynamic(
+  () => import("./game/space-shooter").then((m) => m.SpaceShooter),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="crt-panel rounded-xs p-4 text-xs md:text-sm text-crt-green-dim">
+        LOADING SPACE-SHOOTER.EXE ...
+      </div>
+    ),
+  }
+)
+
 const MOBILE_CHIPS = [
   { label: "HELP", command: "help" },
   { label: "WHOAMI", command: "whoami" },
@@ -85,6 +99,8 @@ export function Terminal() {
   const [inputValue, setInputValue] = useState<string>("")
   const [history, setHistory] = useState<string[]>([])
   const [historyIndex, setHistoryIndex] = useState<number>(-1)
+  const [isGameOpen, setIsGameOpen] = useState<boolean>(false)
+  const [gameAnnouncement, setGameAnnouncement] = useState<string>("")
 
   const nextIdRef = useRef(1)
   const outputRef = useRef<HTMLDivElement>(null)
@@ -112,6 +128,7 @@ export function Terminal() {
       output: React.ReactNode
       nextDir?: string
       shouldClear?: boolean
+      openGame?: boolean
     } => {
       const trimmed = rawCommand.trim()
       if (!trimmed) {
@@ -257,6 +274,13 @@ export function Terminal() {
                   className="text-left px-2 py-0.5 font-bold text-crt-green-dim hover:bg-primary hover:text-background focus-visible:bg-primary focus-visible:text-background transition-colors cursor-pointer"
                 >
                   &gt;6 resume.pdf
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onRunCommand("game")}
+                  className="text-left px-2 py-0.5 font-bold text-crt-green-dim hover:bg-primary hover:text-background focus-visible:bg-primary focus-visible:text-background transition-colors cursor-pointer"
+                >
+                  &gt;7 space-shooter.exe
                 </button>
               </div>
             </TerminalPanel>
@@ -447,6 +471,82 @@ export function Terminal() {
         }
       }
 
+      if (
+        cmd === "./space-shooter.exe" ||
+        (cmd === "run" && argLower === "space-shooter.exe")
+      ) {
+        return {
+          output: (
+            <span className="text-primary">
+              LAUNCHING SPACE-SHOOTER.EXE ...
+            </span>
+          ),
+          openGame: true,
+        }
+      }
+
+      if (cmd === "game") {
+        if (argLower === "scores") {
+          const { highScore, lastScore } = readStoredScores()
+          return {
+            output: (
+              <TerminalPanel
+                title="SPACE-SHOOTER // SCORES"
+                footer="RUN 'GAME' TO PLAY"
+              >
+                <div className="space-y-1">
+                  <div>
+                    <span className="text-crt-green-dim">HIGH SCORE: </span>
+                    <span className="text-primary font-bold">{highScore}</span>
+                  </div>
+                  <div>
+                    <span className="text-crt-green-dim">LAST SCORE: </span>
+                    <span className="text-primary font-bold">{lastScore}</span>
+                  </div>
+                </div>
+              </TerminalPanel>
+            ),
+          }
+        }
+        if (argLower === "help") {
+          return {
+            output: (
+              <TerminalPanel
+                title="SPACE-SHOOTER // CONTROLS"
+                footer="RUN 'GAME' TO LAUNCH"
+              >
+                <div className="space-y-1 text-crt-green-dim">
+                  <div>
+                    <span className="text-primary font-bold">← / → OR A / D:</span>{" "}
+                    MOVE SHIP
+                  </div>
+                  <div>
+                    <span className="text-primary font-bold">SPACE:</span> FIRE LASER
+                  </div>
+                  <div>
+                    <span className="text-primary font-bold">P:</span> PAUSE / RESUME
+                  </div>
+                  <div>
+                    <span className="text-primary font-bold">M:</span> TOGGLE SOUND
+                  </div>
+                  <div>
+                    <span className="text-primary font-bold">ESC:</span> QUIT TO TERMINAL
+                  </div>
+                </div>
+              </TerminalPanel>
+            ),
+          }
+        }
+        return {
+          output: (
+            <span className="text-primary">
+              LAUNCHING SPACE-SHOOTER.EXE ...
+            </span>
+          ),
+          openGame: true,
+        }
+      }
+
       if (cmd === "sudo") {
         if (argLower === "hire faiz") {
           return {
@@ -566,8 +666,37 @@ export function Terminal() {
       ])
       setHistory(nextHistory)
       setHistoryIndex(-1)
+      if (result.openGame) {
+        setIsGameOpen(true)
+      }
     },
     [cwd, formatPrompt, history, renderCommandOutput]
+  )
+
+  const handleGameQuit = useCallback(
+    (finalScore: number) => {
+      setIsGameOpen(false)
+      setGameAnnouncement("")
+      setEntries((prev) => [
+        ...prev,
+        {
+          id: nextIdRef.current++,
+          prompt: formatPrompt(cwd),
+          command: "game --exit",
+          output: (
+            <span className="text-crt-green-dim">
+              GAME EXITED. SCORE: {finalScore}
+            </span>
+          ),
+        },
+      ])
+      if (!isMobile) {
+        window.setTimeout(() => {
+          inputRef.current?.focus({ preventScroll: true })
+        }, 0)
+      }
+    },
+    [cwd, formatPrompt, isMobile]
   )
 
   const finishBootImmediately = useCallback(() => {
@@ -633,17 +762,43 @@ export function Terminal() {
   )
 
   useEffect(() => {
+    if (!isGameOpen) return
+    const preventScrollKeys = (e: KeyboardEvent) => {
+      if (
+        e.key === " " ||
+        e.code === "Space" ||
+        e.key === "ArrowUp" ||
+        e.key === "ArrowDown" ||
+        e.key === "ArrowLeft" ||
+        e.key === "ArrowRight"
+      ) {
+        e.preventDefault()
+      }
+    }
+    window.addEventListener("keydown", preventScrollKeys, {
+      capture: true,
+      passive: false,
+    })
+    return () => {
+      window.removeEventListener("keydown", preventScrollKeys, { capture: true })
+    }
+  }, [isGameOpen])
+
+  useEffect(() => {
     if (outputRef.current) {
       outputRef.current.scrollTop = outputRef.current.scrollHeight
     }
   }, [entries, bootComplete, bootIndex])
 
-  const handleContainerInteraction = () => {
+  const handleContainerInteraction = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!bootComplete) {
       finishBootImmediately()
     }
+    if (isGameOpen) return
+    const target = e.target as HTMLElement | null
+    if (target?.closest("button, a")) return
     if (!isMobile) {
-      inputRef.current?.focus()
+      inputRef.current?.focus({ preventScroll: true })
     }
   }
 
@@ -773,80 +928,93 @@ export function Terminal() {
             <div
               ref={outputRef}
               aria-live="polite"
-              className="p-4 md:p-7 space-y-4 max-h-[60vh] overflow-y-auto"
+              className="crt-scroll p-4 md:p-7 space-y-4 max-h-[60vh] overflow-y-auto"
             >
-              {entries.map((entry) => (
-                <div key={entry.id} className="space-y-2">
-                  <div className="flex items-baseline gap-2 flex-wrap">
-                    <span className="text-primary font-bold select-none">
-                      {entry.prompt}
-                    </span>
-                    <span className="text-primary">{entry.command}</span>
-                  </div>
-                  {entry.output && <div className="pl-1">{entry.output}</div>}
-                </div>
-              ))}
+              <div className="sr-only" aria-live="polite">
+                {gameAnnouncement}
+              </div>
 
-              {currentBootCmd && (
-                <div className="flex items-baseline gap-2">
-                  <span className="text-primary font-bold select-none">
-                    {formatPrompt("~")}
-                  </span>
-                  <TypeAnimation
-                    key={currentBootCmd}
-                    sequence={[
-                      currentBootCmd,
-                      currentBootCmd === "neofetch" ? 550 : 320,
-                      () => handleBootStepDone(currentBootCmd),
-                    ]}
-                    speed={45}
-                    cursor
-                    repeat={0}
-                    className="text-primary"
-                  />
-                </div>
-              )}
-
-              {bootComplete && (
+              {isGameOpen ? (
+                <SpaceShooter
+                  onQuit={handleGameQuit}
+                  onAnnounce={setGameAnnouncement}
+                />
+              ) : (
                 <>
-                  <p className="text-xs md:text-sm text-crt-green-dim">
-                    {BOOT_HINT}
-                  </p>
-                  <div className="flex items-center gap-2">
-                    <label
-                      htmlFor="terminal-input"
-                      className="text-primary font-bold select-none shrink-0"
-                    >
-                      {formatPrompt(cwd)}
-                    </label>
-                    <div className="relative flex-1 flex items-center">
-                      <input
-                        ref={inputRef}
-                        id="terminal-input"
-                        type="text"
-                        value={inputValue}
-                        onChange={(e) => setInputValue(e.target.value)}
-                        onKeyDown={handleKeyDown}
-                        aria-label="Terminal command input"
-                        autoCapitalize="none"
-                        autoComplete="off"
-                        autoCorrect="off"
-                        spellCheck={false}
-                        className="w-full bg-transparent text-primary caret-primary focus:outline-none font-terminal uppercase tracking-[0.08em] text-base md:text-lg"
-                      />
-                      {inputValue === "" && (
-                        <span
-                          aria-hidden="true"
-                          className="pointer-events-none absolute left-0 w-2.5 h-5 bg-primary animate-pulse"
-                        />
-                      )}
+                  {entries.map((entry) => (
+                    <div key={entry.id} className="space-y-2">
+                      <div className="flex items-baseline gap-2 flex-wrap">
+                        <span className="text-primary font-bold select-none">
+                          {entry.prompt}
+                        </span>
+                        <span className="text-primary">{entry.command}</span>
+                      </div>
+                      {entry.output && <div className="pl-1">{entry.output}</div>}
                     </div>
-                  </div>
+                  ))}
+
+                  {currentBootCmd && (
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-primary font-bold select-none">
+                        {formatPrompt("~")}
+                      </span>
+                      <TypeAnimation
+                        key={currentBootCmd}
+                        sequence={[
+                          currentBootCmd,
+                          currentBootCmd === "neofetch" ? 550 : 320,
+                          () => handleBootStepDone(currentBootCmd),
+                        ]}
+                        speed={45}
+                        cursor
+                        repeat={0}
+                        className="text-primary"
+                      />
+                    </div>
+                  )}
+
+                  {bootComplete && (
+                    <>
+                      <p className="text-xs md:text-sm text-crt-green-dim">
+                        {BOOT_HINT}
+                      </p>
+                      <div className="flex items-center gap-2">
+                        <label
+                          htmlFor="terminal-input"
+                          className="text-primary font-bold select-none shrink-0"
+                        >
+                          {formatPrompt(cwd)}
+                        </label>
+                        <div className="relative flex-1 flex items-center">
+                          <input
+                            ref={inputRef}
+                            id="terminal-input"
+                            type="text"
+                            value={inputValue}
+                            onChange={(e) => setInputValue(e.target.value)}
+                            onKeyDown={handleKeyDown}
+                            aria-label="Terminal command input"
+                            autoCapitalize="none"
+                            autoComplete="off"
+                            autoCorrect="off"
+                            spellCheck={false}
+                            className="w-full bg-transparent text-primary caret-primary focus:outline-none font-terminal uppercase tracking-[0.08em] text-base md:text-lg"
+                          />
+                          {inputValue === "" && (
+                            <span
+                              aria-hidden="true"
+                              className="pointer-events-none absolute left-0 w-2.5 h-5 bg-primary animate-pulse"
+                            />
+                          )}
+                        </div>
+                      </div>
+                    </>
+                  )}
                 </>
               )}
             </div>
 
-            {isMobile && bootComplete && (
+            {isMobile && bootComplete && !isGameOpen && (
               <div className="border-t border-primary/40 px-3 py-2.5 flex gap-2 overflow-x-auto bg-primary/5">
                 {MOBILE_CHIPS.map((chip) => (
                   <button

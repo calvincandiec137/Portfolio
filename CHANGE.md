@@ -32,10 +32,14 @@
   - **Created**:
     - `components/terminal/crt-warp-filter.tsx`: inline SVG `<filter id="crt-warp">` using a pre-generated 64×64 radial barrel displacement PNG data URI (`<feImage>` + `<feDisplacementMap scale={10}>`).
   - **Modified**:
-    - `app/globals.css`: added `--crt-glow` / `--crt-glow-soft`, tuned `--crt-green-dim` (`#24b44e`), and replaced `.crt-terminal` with `.crt-monitor`, `.crt-bezel` (perspective + subtle `rotateX`), `.crt-screen`, `.crt-screen-warp` (desktop `url(#crt-warp)`, uppercase `letter-spacing: 0.08em`, two-layer phosphor bloom + RGB fringe), `.crt-panel`, `.crt-overlay-scanlines`, `.crt-overlay-vignette`, and `.crt-roll-bar` (warp, flicker, and roll bar disabled on `<768px` and `prefers-reduced-motion: reduce`).
-    - `components/terminal/terminal.tsx`: added top status strip (`FAIZ / IN COMMUNICATION` + `RESUME.PDF ↓`), framed `TerminalPanel` outputs (`NEOFETCH`, `DIRECTORY // ~`, `PROJECTS // INDEX`, `PROJECT // ...`, `HELP // COMMANDS`, `CONTACT // CHANNELS`, `HISTORY`, `SUDO // ACCESS GRANTED`) with `X` headers and small-caps footers, and inverted bright-green highlight bars on hover/focus.
+    - `components/terminal/crt-warp-filter.tsx`: switched to a convex radial barrel displacement map (`scale={42}`) so the screen and panel borders visibly bow outward.
+    - `app/globals.css`: moved `filter: url(#crt-warp)` onto `.crt-screen` on desktop (`>= 768px`), added `.crt-scroll` dark-green scrollbar styling, and rounded CRT tube corners (`1.5rem / 1.15rem`).
+    - `components/terminal/terminal.tsx`: added `.crt-scroll` and `focus({ preventScroll: true })` (skipping refocus on button/link clicks) so clicking `ls` folders scrolls cleanly to target sections.
   - **CRT Library Decision Table**:
     - `vault66-crt-effect@3.1.2` (2026-11-22, MIT, `react >=18.0.0`, `vue >=3.0.0`): Rejected (non-optional `vue` peer dependency, no real-DOM SVG barrel warp).
     - `crt-shader@1.0.1` (2026-09-27, MIT, `react ^18.3.1 || ^19.0.0`, `three`, `@react-three/fiber`, `postprocessing`): Rejected (WebGL canvas rasterization breaks text selection, clickable links, focus, `aria-live`, and screen readers).
     - `postprocessing@6.39.6` (2026-11-01, Zlib, `three >=0.168.0 <0.188.0`): Rejected (WebGL canvas rasterization).
     - `css-crt-library@1.0.0` (2024-08-08, MIT): Rejected (unmaintained since 2024, no barrel warp or reduced-motion support).
+- **Visible 3D CRT tube refinement**:
+  - Moved the barrel-displacement filter to the terminal content rather than the clipped screen container, so the text and terminal panels visibly bow while the glass edge stays intact.
+  - Increased the tube radius, glass highlight, edge falloff, bezel depth, and desktop perspective tilt; the terminal now reads as a convex green-phosphor CRT even if SVG filtering is unavailable.

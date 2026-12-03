@@ -117,33 +117,103 @@
 
 .crt-monitor {
   perspective: 1100px;
+  perspective-origin: 50% 42%;
 }
 
 .crt-bezel {
   position: relative;
-  border-radius: 1rem;
-  border: 2px solid #164d24;
-  background: linear-gradient(160deg, #0b1b0e 0%, #030a05 55%, #020603 100%);
-  padding: 0.65rem;
+  isolation: isolate;
+  border-radius: 2.1rem / 2.5rem;
+  border: 4px solid #164d24;
+  background:
+    linear-gradient(104deg, rgba(80, 255, 130, 0.12), transparent 12% 82%, rgba(0, 0, 0, 0.7)),
+    linear-gradient(160deg, #0e2512 0%, #030a05 55%, #020603 100%);
+  padding: 0.9rem;
   box-shadow:
-    inset 0 2px 6px rgba(51, 255, 102, 0.12),
-    inset 0 -4px 14px rgba(0, 0, 0, 0.9),
-    0 0 36px rgba(51, 255, 102, 0.12);
+    inset 0 4px 12px rgba(51, 255, 102, 0.2),
+    inset 12px 0 18px rgba(0, 0, 0, 0.58),
+    inset -12px -10px 22px rgba(0, 0, 0, 0.95),
+    0 18px 34px rgba(0, 0, 0, 0.45),
+    0 0 44px rgba(51, 255, 102, 0.16);
 }
 
 .crt-screen {
   position: relative;
   overflow: hidden;
-  border-radius: 0.85rem;
-  border: 1px solid rgba(51, 255, 102, 0.45);
-  background: radial-gradient(circle at 50% 45%, #081e0e 0%, #030a05 72%, #010402 100%);
+  isolation: isolate;
+  border-radius: 8% / 12%;
+  border: 2px solid rgba(98, 255, 139, 0.62);
+  background: radial-gradient(ellipse at 50% 44%, #0a3217 0%, #061609 52%, #010402 100%);
   box-shadow:
-    inset 0 0 70px rgba(0, 0, 0, 0.92),
-    inset 0 0 22px var(--crt-glow-soft);
+    inset 0 0 28px rgba(80, 255, 124, 0.16),
+    inset 0 0 86px rgba(0, 0, 0, 0.96),
+    inset 18px 0 26px rgba(0, 0, 0, 0.56),
+    inset -18px 0 26px rgba(0, 0, 0, 0.56),
+    0 0 28px var(--crt-glow-soft);
+}
+
+.crt-screen::before,
+.crt-screen::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: 30;
+}
+
+/* A bowed white glass glare and heavy tube-edge falloff make the 3D curve
+   legible even in engines where SVG displacement filters are unavailable. */
+.crt-screen::before {
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(
+      ellipse 76% 36% at 34% 8%,
+      rgba(255, 255, 255, 0.22) 0%,
+      rgba(255, 255, 255, 0.08) 44%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 26% 11% at 22% 11%,
+      rgba(255, 255, 255, 0.26) 0%,
+      transparent 75%
+    );
+  mix-blend-mode: screen;
+}
+
+.crt-screen::after {
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.22),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 0 38px 14px rgba(0, 0, 0, 0.56);
+}
+
+.crt-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #1f9e44 #030a05;
+}
+
+.crt-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.crt-scroll::-webkit-scrollbar-track {
+  background: #030a05;
+}
+
+.crt-scroll::-webkit-scrollbar-thumb {
+  background: #1f9e44;
+  border-radius: 3px;
 }
 
 .crt-screen-warp {
   position: relative;
+  z-index: 1;
+  min-height: 100%;
+  filter: url(#crt-warp);
+  transform: scale(0.985);
+  transform-origin: center;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   text-shadow:
@@ -182,8 +252,9 @@
   pointer-events: none;
   z-index: 21;
   background:
-    radial-gradient(ellipse at center, transparent 52%, rgba(0, 0, 0, 0.45) 78%, rgba(0, 0, 0, 0.88) 100%),
-    linear-gradient(125deg, rgba(255, 255, 255, 0.045) 0%, transparent 34%);
+    radial-gradient(ellipse at center, transparent 50%, rgba(0, 0, 0, 0.48) 78%, rgba(0, 0, 0, 0.9) 100%),
+    linear-gradient(122deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 22%, transparent 46%),
+    radial-gradient(ellipse 45% 20% at 78% 92%, rgba(255, 255, 255, 0.07) 0%, transparent 70%);
 }
 
 .crt-roll-bar {
@@ -204,10 +275,9 @@
 
 @media (min-width: 768px) {
   .crt-bezel {
-    transform: rotateX(1.2deg);
-  }
-  .crt-screen-warp {
-    filter: url(#crt-warp);
+    padding: 1.15rem;
+    transform: rotateX(3deg) rotateY(-1deg);
+    transform-style: preserve-3d;
   }
 }
 
@@ -243,6 +313,7 @@
   .crt-bezel {
     transform: none !important;
   }
+  .crt-screen,
   .crt-screen-warp {
     filter: none !important;
   }
