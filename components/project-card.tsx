@@ -1,4 +1,5 @@
 import type { Project } from "@/lib/data"
+import { YouTubeLite } from "@/components/youtube-lite"
 
 interface ProjectCardProps {
   project: Project
@@ -6,26 +7,20 @@ interface ProjectCardProps {
 
 export function ProjectCard({ project }: ProjectCardProps) {
   return (
-    <div className="bg-card border border-border p-6 flex flex-col justify-between hover:border-accent hover:-translate-y-0.5 transition-all">
+    <div className="bg-card border border-border p-6 flex flex-col justify-between hover:border-primary hover:-translate-y-0.5 transition-all">
       <div>
-        <h3 className="text-lg font-bold text-foreground mb-1">{project.title}</h3>
+        <h3 className="text-lg font-bold text-primary mb-1">{project.title}</h3>
         <p className="text-xs text-muted-foreground mb-4">{project.tech}</p>
 
-        <ul className="text-sm text-muted-foreground space-y-1.5 list-disc pl-5 mb-5">
+        <ul className="text-sm text-foreground space-y-1.5 list-disc pl-5 mb-5">
           {project.description.map((item, i) => (
             <li key={i}>{item}</li>
           ))}
         </ul>
 
         {project.youtubeId && (
-          <div className="aspect-video mb-5 bg-background border border-border overflow-hidden rounded">
-            <iframe
-              src={`https://www.youtube.com/embed/${project.youtubeId}`}
-              title={project.title}
-              className="w-full h-full"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-            />
+          <div className="mb-5">
+            <YouTubeLite id={project.youtubeId} title={project.title} />
           </div>
         )}
       </div>
@@ -35,7 +30,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
           href={project.githubUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-sm uppercase tracking-wide font-bold text-muted-foreground hover:text-foreground transition-colors"
+          className="text-sm uppercase tracking-wide font-bold text-primary hover:underline transition-colors"
         >
           {">"} GitHub_Repo
         </a>

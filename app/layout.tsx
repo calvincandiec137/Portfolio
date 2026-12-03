@@ -1,34 +1,18 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { Geist, Geist_Mono } from "next/font/google"
+import { Geist, Geist_Mono, VT323 } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import "./globals.css"
-import ResumeButton from "@/components/resume-button"
 
-const _geist = Geist({ subsets: ["latin"] })
-const _geistMono = Geist_Mono({ subsets: ["latin"] })
+const geist = Geist({ subsets: ["latin"], variable: "--font-geist" })
+const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" })
+const vt323 = VT323({ weight: "400", subsets: ["latin"], variable: "--font-vt323" })
 
 export const metadata: Metadata = {
-  title: "Faiz Khan ",
-  description: "AI & Backend Developer - Building RAG systems, and scalable Backends",
-  generator: "v0.app",
-  icons: {
-    icon: [
-      {
-        url: "/icon-light-32x32.png1",
-        media: "(prefers-color-scheme: light)",
-      },
-      {
-        url: "/icon-dark-32x32.png1",
-        media: "(prefers-color-scheme: dark)",
-      },
-      {
-        url: "/icon.svg1",
-        type: "image/svg+xml",
-      },
-    ],
-    apple: "/apple-icon.png1",
-  },
+  metadataBase: new URL("https://portfolio-beryl-three-33.vercel.app"),
+  title: "Faiz Khan — AI & Backend Engineer",
+  description:
+    "AI and backend engineer building RAG systems, multi-agent pipelines and scalable backend services.",
 }
 
 export default function RootLayout({
@@ -37,10 +21,9 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en">
-      <body className={`font-mono antialiased`}>
+    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${vt323.variable}`}>
+      <body className="font-mono antialiased">
         {children}
-        <ResumeButton />
         <Analytics />
       </body>
     </html>

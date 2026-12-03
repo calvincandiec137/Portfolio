@@ -1,0 +1,41 @@
+# Changelog
+
+## 2026-12-03
+- **Added Cortex project** to `lib/data.ts` (`projects` array) with title, tech stack (`FastAPI, Neo4j, Qdrant, PostgreSQL, Next.js, Ollama`), 3-point summary matching existing project descriptions, GitHub URL (`https://github.com/Niteshd05/ET_Hackathon_Team_maybe_coders`), and YouTube demo ID (`D_ektyxiDPM`).
+- **Added auto-scroll tour (`components/tour-scroll.tsx`)** and mounted `<TourScroll />` in `app/page.tsx`: provides a floating `Auto Tour` / `Pause Tour` / `Resume Tour` / `Replay Tour` button that smoothly scrolls the page via `requestAnimationFrame` and immediately interrupts/pauses whenever the user scrolls manually (mouse wheel, trackpad, cursor scrollbar drag, touch, or scroll keys).
+- **CRT terminal redesign & content fixes (branch `CRT`)**:
+  - **Created**:
+    - `components/terminal/terminal.tsx`: interactive CRT terminal component with boot sequence, prompt (`faiz@portfolio:~$`), command history, `Ctrl+L` clear, `Tab` completion, fuzzy matching, clickable `ls` folders/project slugs, and mobile command chips.
+    - `components/terminal/commands.ts`: command definitions, `fuse.js` indices, Tab completion, and data-driven lookups from `lib/data.ts`.
+    - `components/terminal/boot-sequence.ts`: boot sequence constants (`whoami`, `neofetch`, `ls`, hint, `sessionStorage` key).
+    - `components/youtube-lite.tsx`: lazy-loaded YouTube embed wrapper around `react-lite-youtube-embed` (`noCookie`, `hqdefault`, 16:9, CRT-styled play button; no iframe loaded until click).
+  - **Modified**:
+    - `next.config.mjs`: added `devIndicators: false`.
+    - `app/layout.tsx`: updated metadata (`title`, `description`, `metadataBase: https://portfolio-beryl-three-33.vercel.app`), removed broken `.png1`/`.svg1` icon paths, loaded `VT323` font alongside `Geist` and `Geist_Mono`, removed floating `<ResumeButton />`.
+    - `app/globals.css`: replaced grey theme with CRT phosphor green palette (`--crt-bg`, `--crt-green`, `--crt-green-dim`, `--crt-text`, `--crt-amber`), added `.crt-terminal` scanlines/vignette/curvature/glow/flicker (respecting `prefers-reduced-motion`), and added `.yt-lite-crt` overrides.
+    - `app/page.tsx`: removed unused `About` import.
+    - `lib/data.ts`: exported `RESUME_URL`, standardized `profile.title` to `AI & Backend Engineer`, fixed grammar/copy (`Computer Engineering` -> `Computer Science`, `Ext Audit Department` -> `External Audit Department`, `B.E` -> `B.E.`, tightened Nolan/DoChat/Goodwill/n8n/Aegis-Audit/groq-rotator/Cortex bullets, unified `, ` tech separators).
+    - `components/hero.tsx`: replaced static hero card with `01. ~/portfolio` header and `<Terminal />`.
+    - `components/navbar.tsx`: updated nav links to match headings (`Experience`, `Tech Stack`, `Projects`, `Milestones`, `Contact`), added `IntersectionObserver` active-section highlight, and added `resume.pdf ↓` link to desktop and mobile menus.
+    - `components/experience.tsx`: added `~/experience $ ls -la` prompt, `heading-glow`, and high-contrast `text-primary` company name.
+    - `components/skills.tsx`: added `~/skills $ ls -la` prompt and `heading-glow`.
+    - `components/projects.tsx`: renamed heading from `04. Deployed Protocols` to `04. Projects` with `~/projects $ ls -la` prompt.
+    - `components/project-card.tsx`: replaced raw `<iframe>` with `<YouTubeLite />` and updated CRT link/text colors.
+    - `components/achievements.tsx`: changed section `id` to `milestones`, added `~/milestones $ git log --oneline` prompt, and styled entries as a `git log --oneline` list with deterministic short hashes.
+    - `components/contact.tsx`: renamed heading from `05. Establish Connection` to `06. Contact`, added `~/contact $ ls -la` prompt, and tightened copy.
+  - **Deleted**:
+    - `components/resume-button.tsx`: replaced by `resume.pdf ↓` link in `components/navbar.tsx`.
+  - **Dependencies**:
+    - Added `react-type-animation@3.2.0` (boot sequence typing animation), `fuse.js@7.5.0` (Tab completion and fuzzy "did you mean" command/project matching), `usehooks-ts@3.1.1` (`useMediaQuery`, `useSessionStorage`), `react-lite-youtube-embed@3.7.0` (lazy YouTube embeds), and `react-intersection-observer@11.0.1` (active-section nav support; native `IntersectionObserver` used in `navbar.tsx`).
+    - Rejected `react-terminal@1.4.5` (bundles React 19 in `dependencies`, lacks `fuse.js` Tab completion hooks, `aria-live`, and dynamic `cd` prompt control), `react-console-emulator@5.0.2` (unmaintained since 2022, legacy deps), `@xterm/xterm@6.0.0` (canvas/WebGL renderer incompatible with clickable DOM links and screen-reader selection), and `vault66-crt-effect@3.1.2` (carries `vue` peer dependency; plain CSS CRT overlay used instead).
+- **Curved, glowing CRT monitor rework (branch `CRT`)**:
+  - **Created**:
+    - `components/terminal/crt-warp-filter.tsx`: inline SVG `<filter id="crt-warp">` using a pre-generated 64×64 radial barrel displacement PNG data URI (`<feImage>` + `<feDisplacementMap scale={10}>`).
+  - **Modified**:
+    - `app/globals.css`: added `--crt-glow` / `--crt-glow-soft`, tuned `--crt-green-dim` (`#24b44e`), and replaced `.crt-terminal` with `.crt-monitor`, `.crt-bezel` (perspective + subtle `rotateX`), `.crt-screen`, `.crt-screen-warp` (desktop `url(#crt-warp)`, uppercase `letter-spacing: 0.08em`, two-layer phosphor bloom + RGB fringe), `.crt-panel`, `.crt-overlay-scanlines`, `.crt-overlay-vignette`, and `.crt-roll-bar` (warp, flicker, and roll bar disabled on `<768px` and `prefers-reduced-motion: reduce`).
+    - `components/terminal/terminal.tsx`: added top status strip (`FAIZ / IN COMMUNICATION` + `RESUME.PDF ↓`), framed `TerminalPanel` outputs (`NEOFETCH`, `DIRECTORY // ~`, `PROJECTS // INDEX`, `PROJECT // ...`, `HELP // COMMANDS`, `CONTACT // CHANNELS`, `HISTORY`, `SUDO // ACCESS GRANTED`) with `X` headers and small-caps footers, and inverted bright-green highlight bars on hover/focus.
+  - **CRT Library Decision Table**:
+    - `vault66-crt-effect@3.1.2` (2026-11-22, MIT, `react >=18.0.0`, `vue >=3.0.0`): Rejected (non-optional `vue` peer dependency, no real-DOM SVG barrel warp).
+    - `crt-shader@1.0.1` (2026-09-27, MIT, `react ^18.3.1 || ^19.0.0`, `three`, `@react-three/fiber`, `postprocessing`): Rejected (WebGL canvas rasterization breaks text selection, clickable links, focus, `aria-live`, and screen readers).
+    - `postprocessing@6.39.6` (2026-11-01, Zlib, `three >=0.168.0 <0.188.0`): Rejected (WebGL canvas rasterization).
+    - `css-crt-library@1.0.0` (2024-08-08, MIT): Rejected (unmaintained since 2024, no barrel warp or reduced-motion support).

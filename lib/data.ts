@@ -1,7 +1,3 @@
-// ============================================
-// EASILY CONFIGURABLE DATA - EDIT THIS FILE
-// ============================================
-
 export interface Skill {
   name: string
 }
@@ -16,7 +12,7 @@ export interface Project {
   tech: string
   description: string[]
   githubUrl?: string
-  youtubeId?: string // Add YouTube video ID here (e.g., "dQw4w9WgXcQ")
+  youtubeId?: string
 }
 
 export interface Achievement {
@@ -40,14 +36,14 @@ export interface StatBar {
   percentage: number
 }
 
-// ============================================
-// PROFILE DATA
-// ============================================
+export const RESUME_URL =
+  "https://drive.google.com/file/d/1e6Y4j_8zpVgqJUvPwVD5ZZHx4sTooPVa/view?usp=sharing"
+
 export const profile = {
   name: "Faiz Khan",
-  title: "AI & Backend Developer",
+  title: "AI & Backend Engineer",
   username: "faiz_khan",
-  bio: "Computer Engineering student at TSEC building production-grade RAG systems, and scalable backend services. Skilled in Python and C/C++ with a focus on performance, reliability, and clean architecture.",
+  bio: "Computer Science student at TSEC building production-grade RAG systems and scalable backend services. Skilled in Python and C/C++ with a focus on performance, reliability, and clean architecture.",
   terminal: {
     os: "Backend & AI Engineering",
     kernel: "AIML Infrastructure",
@@ -57,8 +53,8 @@ export const profile = {
   },
 
   about: [
-    "Computer Engineering student at TSEC focused on AI systems and backend infrastructure. Interned as an SDE at Deloitte (audit-automation tooling) and Nidhi-Harsh Wealth Ventures (low-latency trading infrastructure, event-driven APIs, broker abstraction layers).",
-    "Builds production-grade RAG pipelines, multi-agent evaluation systems, and cloud-native AI services. Winner of multiple AI hackathons (DOC.AI, Codeissance, Techathon 2025, TSEC-HACKS 2026) spanning governance AI, multimodal audio intelligence, and backend architecture."
+    "Computer Science student at TSEC focused on AI systems and backend infrastructure. Interned as an SDE at Deloitte (audit-automation tooling) and Nidhi-Harsh Wealth Ventures (low-latency trading infrastructure, event-driven APIs, broker abstraction layers).",
+    "Builds production-grade RAG pipelines, multi-agent evaluation systems, and cloud-native AI services. Winner of multiple AI hackathons (DOC.AI, Codeissance, Techathon 2025, TSEC-HACKS 2026) spanning governance AI, multimodal audio intelligence, and backend architecture.",
   ],
 
   contact: {
@@ -68,11 +64,6 @@ export const profile = {
   },
 }
 
-
-
-// ============================================
-// STAT BARS
-// ============================================
 export const statBars: StatBar[] = [
   { label: "Python (FastAPI, Flask, Streamlit)", percentage: 88 },
   { label: "RAG & AI Systems (Embeddings, FAISS, Multi-Agent)", percentage: 84 },
@@ -81,10 +72,6 @@ export const statBars: StatBar[] = [
   { label: "C/C++", percentage: 72 },
 ]
 
-
-// ============================================
-// SKILLS - Add new categories or skills easily
-// ============================================
 export const skillCategories: SkillCategory[] = [
   {
     title: "Languages",
@@ -138,13 +125,10 @@ export const skillCategories: SkillCategory[] = [
   },
 ]
 
-// ============================================
-// EXPERIENCE
-// ============================================
 export const experiences: Experience[] = [
   {
     position: "Software Development Engineer Intern",
-    company: "Deloitte, Ext Audit Department",
+    company: "Deloitte, External Audit Department",
     duration: "Jun 2026 - Aug 2026",
     location: "Mumbai, India",
     highlights: [
@@ -168,18 +152,25 @@ export const experiences: Experience[] = [
   },
 ]
 
-// ============================================
-// PROJECTS - Add youtubeId for video embed
-// ============================================
 export const projects: Project[] = [
-
+  {
+    title: "Cortex – Industrial Knowledge Intelligence Platform",
+    tech: "FastAPI, Neo4j, Qdrant, PostgreSQL, Next.js, Ollama",
+    description: [
+      "Built a multi-format ingestion pipeline (PDF, Excel/CSV, DOCX, email, OCR) that chunks, embeds locally, and merges deduplicated entities into a Neo4j knowledge graph.",
+      "Implemented a hybrid retrieval copilot combining Qdrant semantic search and Neo4j graph traversal for streamed, cited, multi-document Q&A.",
+      "Added automated Maintenance RCA, regulatory Compliance Intelligence (OISD, PESO, Factory Act 1948), and a Lessons Learned engine for ET Hackathon 2026.",
+    ],
+    githubUrl: "https://github.com/Niteshd05/ET_Hackathon_Team_maybe_coders",
+    youtubeId: "D_ektyxiDPM",
+  },
   {
     title: "Aegis-Audit – Multi-Agent Financial Audit Platform",
     tech: "FastAPI, Groq/LLaMA 3 70B, PostgreSQL/Supabase, Streamlit",
     description: [
-      "Multi-agent financial audit platform built for the Deloitte GenW.AI hackathon, with an 11-step normalization pipeline for messy audit data.",
-      "Human-in-the-loop confirmation step keeps auditors in control of AI-flagged exceptions instead of auto-approving them.",
-      "Streamlit frontend backed by FastAPI and Supabase/PostgreSQL for persistence.",
+      "Built a multi-agent financial audit platform for the Deloitte GenW.AI hackathon with an 11-step normalization pipeline for messy audit data.",
+      "Added a human-in-the-loop confirmation step so auditors stay in control of AI-flagged exceptions instead of auto-approving them.",
+      "Built a Streamlit frontend backed by FastAPI and Supabase/PostgreSQL for persistence.",
     ],
     githubUrl: "https://github.com/calvincandiec137/auditor",
     youtubeId: "79tPTZ6DJvQ",
@@ -193,16 +184,17 @@ export const projects: Project[] = [
       "Added traceable reasoning graphs and decision logs to support transparency, post-hoc analysis, and regulator-ready evidence.",
     ],
     githubUrl: "https://github.com/calvincandiec137/ather",
-  },  {
-    title:"Nolan – AI-Powered Screenplay Generator & Analyzer",
-    tech: "Local LLMs • Multi-Agent AI Systems • Knowledge Graphs • FastAPI",
+  },
+  {
+    title: "Nolan – AI-Powered Screenplay Generator & Analyzer",
+    tech: "Local LLMs, Multi-Agent AI Systems, Knowledge Graphs, FastAPI",
     description: [
-      "AI-driven IDE for writers with context-aware assistance and privacy-first local LLM execution, bridging native and web environments seamlessly.",
-      "Multi-agent LLM Council with Director/Editor/Audience roles maintains narrative consistency, identifies plot holes, and maps idea relationships via knowledge graphs.",
-      "FastAPI-deployed privacy-focused system won 1st Place at TSEC-HACKS 2026, delivering advanced AI evaluation for serious authors.",
+      "Built an AI-driven IDE for writers with context-aware assistance and privacy-first local LLM execution across native and web clients.",
+      "Implemented a multi-agent LLM Council with Director, Editor, and Audience roles to maintain narrative consistency, flag plot holes, and map ideas via knowledge graphs.",
+      "Deployed the backend on FastAPI and won 1st Place at TSEC-HACKS 2026.",
     ],
     githubUrl: "",
-    youtubeId: "5rkhJy4WTxs", 
+    youtubeId: "5rkhJy4WTxs",
   },
   {
     title: "Mind Voice – Depression Detection System",
@@ -219,9 +211,9 @@ export const projects: Project[] = [
     title: "DoChat – AI Document Assistant (RAG System)",
     tech: "FastAPI, FAISS, React, TypeScript, Groq LLM, CrossEncoder",
     description: [
-      "Full-stack RAG application enabling conversational Q&A over PDF documents with FastAPI backend, FAISS vector indexing, and Groq LLM integration.",
-      "Implemented dual-stage retrieval (vector search + CrossEncoder reranking) with React + TypeScript frontend for real-time document processing.",
-      "Architected modular components with configurable parameters for seamless upload-to-query workflows and production-grade scalability.",
+      "Built a full-stack RAG application for conversational Q&A over PDFs using FastAPI, FAISS vector indexing, and Groq LLMs.",
+      "Implemented dual-stage retrieval (vector search and CrossEncoder reranking) with a React and TypeScript frontend for real-time document processing.",
+      "Structured modular ingestion and query components with configurable chunking and retrieval parameters.",
     ],
     githubUrl: "https://github.com/calvincandiec137/DoChat",
     youtubeId: "8MGelObxBrU",
@@ -230,9 +222,9 @@ export const projects: Project[] = [
     title: "groq-rotator – Async Groq API Key Rotation Library",
     tech: "Python, Async, Proxy Pattern, PyPI",
     description: [
-      "Published Python library on PyPI for rotating Groq API keys across concurrent requests, extracted from a rate-limiting bottleneck in Aegis-Audit.",
-      "Uses an async proxy pattern to transparently rotate keys on hitting rate limits, keeping high-throughput LLM pipelines running without manual key management.",
-      "Live on PyPI as groq-rotator (v0.1.3).",
+      "Published a Python library on PyPI for rotating Groq API keys across concurrent requests, extracted from a rate-limiting bottleneck in Aegis-Audit.",
+      "Used an async proxy pattern to transparently rotate keys on rate limits, keeping high-throughput LLM pipelines running without manual key management.",
+      "Released on PyPI as groq-rotator (v0.1.3).",
     ],
     githubUrl: "https://github.com/calvincandiec137/GroqAuto",
   },
@@ -240,9 +232,9 @@ export const projects: Project[] = [
     title: "Goodwill Copy Trader",
     tech: "FastAPI, Python, Excel, GWCIndia API",
     description: [
-      "Automated trade replication system for real-time order mirroring.",
-      "100% order synchronization across multiple accounts.",
-      "Secure token exchange & Excel-based configuration.",
+      "Built an automated trade replication system for real-time order mirroring across accounts.",
+      "Achieved 100% order synchronization across linked trading accounts.",
+      "Added secure token exchange and Excel-based strategy configuration.",
     ],
     githubUrl: "https://github.com/calvincandiec137/Python-Copy_trader",
     youtubeId: "Qy75lc2OWto",
@@ -251,44 +243,44 @@ export const projects: Project[] = [
     title: "n8n Audio Processing",
     tech: "n8n, Flask API, FFmpeg, Docker",
     description: [
-     "Workflow for automated audio pitch & tempo modification.",
-     "Uses n8n to orchestrate uploads, API calls, and response handling.",
-     "Audio processed via custom Flask-FFmpeg.",
-     "Triggers using new file upload in Drive."
+      "Built an automated workflow for audio pitch and tempo modification.",
+      "Used n8n to orchestrate uploads, API calls, and response handling.",
+      "Processed audio files through a custom Flask and FFmpeg service.",
+      "Triggered by new file uploads to Google Drive.",
     ],
     githubUrl: "https://github.com/calvincandiec137/n8n_audio_processing",
-    youtubeId: "A8C3H94ioqU"
+    youtubeId: "A8C3H94ioqU",
   },
-
 ]
 
-// ============================================
-// ACHIEVEMENTS
-// ============================================
 export const achievements: Achievement[] = [
   {
     date: "2026",
-    title: "Deloitte SDE Intern, Ext Audit Department",
-    description: "Built audit-automation tooling including Exception Analysis (rule-based checks across 36,000+ records) and a GenW/Agent Builder migration for production use.",
+    title: "Deloitte SDE Intern, External Audit Department",
+    description:
+      "Built audit-automation tooling including Exception Analysis (rule-based checks across 36,000+ records) and a GenW/Agent Builder migration for production use.",
   },
   {
     date: "2026",
     title: "Hacksplosion National Level Hackathon",
-    description: "Placed in the national-level hackathon, securing the Deloitte SDE Internship offer.",
+    description:
+      "Placed in the national-level hackathon, securing the Deloitte SDE Internship offer.",
   },
   {
     date: "2026",
     title: "1st Place - TSEC-HACKS 2026",
-    description: "24-hour AI/ML Sprint - Nolan, an AI-powered screenplay generator and analyzer.",
+    description:
+      "24-hour AI/ML Sprint - Nolan, an AI-powered screenplay generator and analyzer.",
   },
   {
     date: "2026",
     title: "2nd Place - TSDC 2026",
-    description: "24-hour AI/ML Sprint - Built AETHER, an AI governance and adjudication engine.",
+    description:
+      "24-hour AI/ML Sprint - Built AETHER, an AI governance and adjudication engine.",
   },
   {
     date: "2026",
-    title: "Published Research Paper - \"Agonistic Meritocracy\"",
+    title: 'Published Research Paper - "Agonistic Meritocracy"',
     description: "Published on SSRN.",
     url: "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6605899",
     linkText: "SSRN_Paper",
@@ -296,9 +288,11 @@ export const achievements: Achievement[] = [
   {
     date: "2025",
     title: "1st Place - Techathon 2025",
-    description: "8-hour AI/ML Sprint - Built LLM Council for AI-vs-human text classification using adversarial LLM arguments and fine-tuned RoBERTa judge.",
+    description:
+      "8-hour AI/ML Sprint - Built LLM Council for AI-vs-human text classification using adversarial LLM arguments and fine-tuned RoBERTa judge.",
   },
-  { date: "2025",
+  {
+    date: "2025",
     title: "1st Place - Codeissance 2025 (TSEC)",
     description:
       "Mind Voice - multimodal ML pipeline combining acoustic and linguistic signals for depression detection.",
@@ -306,7 +300,8 @@ export const achievements: Achievement[] = [
   {
     date: "2024",
     title: "1st Place - DOC.AI Hackathon",
-    description: "48-hour hackathon - Built DoChat, an advanced RAG system with FAISS indexing, contextual Q&A, citation tracking, and multi-document analytics.",
+    description:
+      "48-hour hackathon - Built DoChat, an advanced RAG system with FAISS indexing, contextual Q&A, citation tracking, and multi-document analytics.",
   },
   {
     date: "2024",
@@ -316,7 +311,7 @@ export const achievements: Achievement[] = [
   },
   {
     date: "2023 - 2027",
-    title: "B.E in Computer Science",
+    title: "B.E. in Computer Science",
     description: "Thadomal Shahani Engineering College (CGPA: 8.39)",
   },
 ]
