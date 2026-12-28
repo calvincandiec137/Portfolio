@@ -2,48 +2,48 @@ import { achievements } from "@/lib/data"
 
 export function Achievements() {
   return (
-    <section id="achievements" className="py-20 border-b border-border">
+    <section id="achievements" className="py-20 border-b border-border scroll-mt-16">
       <div className="max-w-5xl mx-auto px-5">
-        <h2 className="text-3xl mb-10 text-foreground border-l-4 border-accent pl-4 uppercase tracking-wide">
-          05. Milestones
+        <h2 className="text-2xl md:text-3xl mb-6 text-foreground border-l-4 border-term pl-4 tracking-wide">
+          03. achievements/
         </h2>
 
-        <div className="space-y-8">
-          {achievements.map((item, i) => (
-            <div key={i} className="border-l-2 border-accent pl-5 relative">
-              <div className="absolute -left-[7px] top-1.5 w-3 h-3 bg-card border-2 border-muted-foreground rounded-full" />
-              <span className="text-sm text-muted-foreground block mb-1">{item.date}</span>
-              <h3 className="text-xl text-foreground font-bold">
-                {item.url ? (
-                  <a
-                    href={item.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-accent transition-colors inline-flex items-center gap-1.5"
-                  >
-                    <span>{item.title}</span>
-                    <span className="text-base text-muted-foreground">↗</span>
-                  </a>
-                ) : (
-                  item.title
-                )}
-              </h3>
-              <p className="text-lg text-muted-foreground mt-1">{item.description}</p>
-              {item.url && (
-                <div className="mt-2">
-                  <a
-                    href={item.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-sm uppercase tracking-wide font-bold text-muted-foreground hover:text-foreground transition-colors"
-                  >
-                    {">"} {item.linkText || "View_Paper"}
-                  </a>
-                </div>
-              )}
-            </div>
-          ))}
+        <div className="text-sm text-muted-foreground mb-4 flex items-center gap-2">
+          <span className="text-term">$</span>
+          <span>git log --oneline</span>
         </div>
+
+        <ul className="bg-card border border-border rounded divide-y divide-border/70">
+          {achievements.map((item) => (
+            <li
+              key={item.hash}
+              className="px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-4 text-sm"
+            >
+              <div className="flex items-center gap-3 shrink-0">
+                <span className="text-term font-mono text-xs">{item.hash}</span>
+                <span className="text-muted-foreground text-xs w-[4.5rem] shrink-0">{item.date}</span>
+              </div>
+
+              <div className="min-w-0 flex-1 flex flex-col md:flex-row md:items-center md:gap-2">
+                <span className="text-foreground font-medium">{item.title}</span>
+                <span className="text-muted-foreground text-xs md:text-sm truncate">
+                  — {item.venue}
+                </span>
+              </div>
+
+              {item.url && (
+                <a
+                  href={item.url}
+                  target={item.url.startsWith("http") ? "_blank" : undefined}
+                  rel={item.url.startsWith("http") ? "noopener noreferrer" : undefined}
+                  className="text-term hover:underline text-xs shrink-0"
+                >
+                  [{item.linkText || "link"}]
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   )

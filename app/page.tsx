@@ -1,22 +1,21 @@
 import { Navbar } from "@/components/navbar"
 import { Hero } from "@/components/hero"
-import { About } from "@/components/about"
 import { Experience } from "@/components/experience"
-import { Skills } from "@/components/skills"
 import { Projects } from "@/components/projects"
 import { Achievements } from "@/components/achievements"
 import { Contact } from "@/components/contact"
 import { Footer } from "@/components/footer"
+import { getLiveStats } from "@/lib/live-stats"
 
-export default function Home() {
+export default async function Home() {
+  const liveStats = await getLiveStats()
+
   return (
     <>
       <Navbar />
       <main>
-        <Hero />
-       
+        <Hero liveStats={liveStats} />
         <Experience />
-        <Skills />
         <Projects />
         <Achievements />
         <Contact />
