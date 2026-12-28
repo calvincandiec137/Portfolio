@@ -5,7 +5,7 @@ import { Download } from "lucide-react"
 export default function ResumeButton() {
   return (
     <a
-      href="https://drive.google.com/file/d/1e6Y4j_8zpVgqJUvPwVD5ZZHx4sTooPVa/view?usp=sharing"
+      href="https://drive.google.com/file/d/1yNvpCG2FLF-NtvPH8S1c2O7vl8FZriZe/view?usp=drive_link"
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Download resume"
