@@ -43,3 +43,26 @@
 - **Visible 3D CRT tube refinement**:
   - Moved the barrel-displacement filter to the terminal content rather than the clipped screen container, so the text and terminal panels visibly bow while the glass edge stays intact.
   - Increased the tube radius, glass highlight, edge falloff, bezel depth, and desktop perspective tilt; the terminal now reads as a convex green-phosphor CRT even if SVG filtering is unavailable.
+- **3D curved CRT glare & font distortion refinement**:
+  - Updated `components/terminal/crt-warp-filter.tsx` with a true convex radial barrel-distortion PNG map (`scale={46}`) and applied `filter: url(#crt-warp)` across all viewports in `app/globals.css`.
+  - Added layered white glass specular glare and inner glass rim highlights on `.crt-screen::before`, `.crt-screen::after`, and `.crt-overlay-vignette`.
+- **Retro space shooter (`game` command, branch `CRT`)**:
+  - **Created**:
+    - `components/terminal/game/space-shooter.tsx`: lazy-loaded (`next/dynamic`, `ssr: false`) Canvas 2D fixed-timestep (`requestAnimationFrame` @ 60Hz) Space Invaders / Galaga-style arcade game framed inside `.crt-panel` with HUD (`SCORE`, `HI`, `WAVE`, `LIVES`, `SOUND: ON/OFF`), pause/game-over overlays, `visibilitychange` + `IntersectionObserver` auto-pause, mobile on-screen controls + touch drag, and `aria-live` announcements.
+    - `components/terminal/game/game-config.ts`: dimensions, CRT palette constants, wave progression, enemy scoring, and `try/catch`-wrapped `localStorage` score persistence (`readStoredScores`, `writeStoredScores`).
+    - `components/terminal/game/sprites.ts`: pixel-art bitmap arrays for player, 3 enemy types (`scout`, `raider`, `tank`), bonus `ufo`, and rapid-fire `powerup`, plus `drawBitmap` helper.
+    - `components/terminal/game/sounds.ts`: procedural 8-bit sound effects powered by `zzfx@1.4.0` (off by default, started only after user gesture, cleaned up on mute/quit/unmount).
+    - `components/terminal/game/use-game-input.ts`: capture-phase keyboard and pointer/touch input hook.
+    - `components/terminal/game/zzfx.d.ts`: TypeScript module declaration for `zzfx`.
+  - **Modified**:
+    - `components/terminal/commands.ts`: added `game` to `COMMAND_LIST` (feeds `help`, `Tab` completion, and `fuse.js` fuzzy matching) and `game scores` / `game help` subcommand Tab completion.
+    - `components/terminal/terminal.tsx`: added `next/dynamic` import of `SpaceShooter`, `game`, `game scores`, `game help`, `./space-shooter.exe`, `run space-shooter.exe`, `space-shooter.exe` in `ls`, scrollback/history/`cwd` preservation, and focus restoration on quit.
+  - **Library Decision Table**:
+    - `zzfx@1.4.0` (published 2026-10-01, 29 KB unpacked, MIT, React 19 compatible): **Adopted** for procedural 8-bit sound effects without audio asset files.
+    - `usehooks-ts@3.1.1` (already installed, MIT): **Adopted** for `useMediaQuery` (`prefers-reduced-motion` and mobile breakpoint).
+    - `kaplay@3001.0.19` (published 2025-06-15, 3904 KB unpacked, MIT): **Rejected** after runtime testing — WebGL `<canvas>` rendered blank/broken inside the SVG-filtered CRT container in the browser environment (custom Canvas 2D fixed-timestep loop + AABB collisions used instead).
+    - `phaser@4.2.1` (published 2026-07-09, 109893 KB unpacked, MIT): **Rejected** — massive bundle overkill for a single terminal mini-game.
+    - `pixi.js@8.23.0` (published 2026-11-11, 78525 KB unpacked, MIT, 10 deps): **Rejected** — WebGL renderer only, no game loop/collision primitives, overkill.
+    - `excalibur@1.0.1` (published 2026-11-13, 5194 KB unpacked, BSD-2-Clause): **Rejected** — heavier OOP engine than needed.
+    - `zzfxm` (not published on npm): **Rejected** — unavailable on npm.
+    - `howler@2.2.4` (published 2023-09-19, 311 KB unpacked, MIT): **Rejected** — requires external audio files rather than procedural synth.

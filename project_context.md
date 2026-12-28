@@ -28,7 +28,8 @@ Personal developer portfolio for **Faiz Khan** (`AI & Backend Engineer`), built 
 - `usehooks-ts@3.1.1`: hydration-safe `useMediaQuery` and `useSessionStorage` hooks.
 - `react-lite-youtube-embed@3.7.0`: lazy-loaded YouTube embed wrapper (`components/youtube-lite.tsx`) with `noCookie` and CRT-styled play button; no iframe loads until click.
 - `react-intersection-observer@11.0.1`: installed for intersection observation (active-section nav highlighting currently uses native `IntersectionObserver` in `components/navbar.tsx`).
-- **Rejected candidates**: `react-terminal@1.4.5` (lacks `fuse.js` Tab completion, `aria-live`, and dynamic `cd` prompt control), `react-console-emulator@5.0.2` (unmaintained since 2022), `@xterm/xterm@6.0.0` (canvas renderer unsuitable for clickable DOM output and accessibility), `vault66-crt-effect@3.1.2` (includes `vue` peer dependency), `crt-shader@1.0.1` & `postprocessing@6.39.6` (WebGL canvas rasterization breaks text selection, links, focus, and `aria-live`), `css-crt-library@1.0.0` (unmaintained since 2024).
+- `zzfx@1.4.0`: procedural 8-bit WebAudio sound synthesis for `components/terminal/game/sounds.ts` (off by default, lazy-loaded with the game chunk).
+- **Rejected candidates**: `react-terminal@1.4.5` (lacks `fuse.js` Tab completion, `aria-live`, and dynamic `cd` prompt control), `react-console-emulator@5.0.2` (unmaintained since 2022), `@xterm/xterm@6.0.0` (canvas renderer unsuitable for clickable DOM output and accessibility), `vault66-crt-effect@3.1.2` (includes `vue` peer dependency), `crt-shader@1.0.1` & `postprocessing@6.39.6` (WebGL canvas rasterization breaks text selection, links, focus, and `aria-live`), `css-crt-library@1.0.0` (unmaintained since 2024), `kaplay@3001.0.19` (WebGL canvas rendered blank/broken inside the SVG-filtered CRT container), `phaser@4.2.1` & `pixi.js@8.23.0` & `excalibur@1.0.1` (bundle overkill; minimal Canvas 2D fixed-timestep loop used instead), `zzfxm` (unavailable on npm), `howler@2.2.4` (requires external audio files).
 
 ---
 
@@ -55,10 +56,17 @@ Portfolio/
 │   └── page.tsx                     # Home page assembling all 6 sections, Footer, and TourScroll
 ├── components/
 │   ├── terminal/
-│   │   ├── terminal.tsx             # Interactive CRT terminal UI, framed panels, history, Tab completion, mobile chips
+│   │   ├── terminal.tsx             # Interactive CRT terminal UI, framed panels, history, Tab completion, mobile chips, lazy game mount
 │   │   ├── crt-warp-filter.tsx      # Inline SVG radial barrel-distortion filter (#crt-warp)
 │   │   ├── commands.ts              # Command registry, fuse.js indices, slugify, data.ts bindings
-│   │   └── boot-sequence.ts         # Boot commands, hint text, and sessionStorage key
+│   │   ├── boot-sequence.ts         # Boot commands, hint text, and sessionStorage key
+│   │   └── game/
+│   │       ├── space-shooter.tsx    # Lazy-loaded Canvas 2D retro space shooter component
+│   │       ├── game-config.ts       # Wave scaling, scoring, palette constants, safe localStorage persistence
+│   │       ├── sprites.ts           # Pixel-art bitmaps and Canvas 2D drawBitmap helper
+│   │       ├── sounds.ts            # zzfx procedural 8-bit sound effects
+│   │       ├── use-game-input.ts    # Keyboard and touch/pointer input hook
+│   │       └── zzfx.d.ts            # TypeScript declarations for zzfx
 │   ├── navbar.tsx                   # Fixed top nav with IntersectionObserver active highlight & resume.pdf ↓
 │   ├── hero.tsx                     # Section 01 wrapper rendering name, title, and <Terminal />
 │   ├── about.tsx                    # Unused legacy component kept on disk
